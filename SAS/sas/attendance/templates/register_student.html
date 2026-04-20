@@ -1,0 +1,257 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Student | Smart Attendance AI</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <nav>
+        <a href="{% url 'index' %}" class="nav-brand">
+            <div class="pulse-dot"></div>Smart Attendance AI
+        </a>
+        <a href="{% url 'index' %}" class="nav-back"><i class="bi bi-arrow-left"></i> Back</a>
+    </nav>
+    <div class="page">
+        <div class="page-header">
+            <div class="page-badge"><i class="bi bi-person-plus"></i> New Registration</div>
+            <h1 class="page-title">Register Student</h1>
+            <p class="page-sub">Capture 3–5 face angles for robust AI recognition</p>
+        </div>
+        <form method="POST" enctype="multipart/form-data" onsubmit="return validateImages()">
+            {% csrf_token %}
+            <div class="form-grid">
+                <!-- DETAILS FORM -->
+                <div class="card">
+                    <div class="card-hd"><i class="bi bi-person-vcard"></i>
+                        <h3>Student Details</h3>
+                    </div>
+                    <div class="card-bd">
+                        <div class="field">
+                            <label>{{ form.name.label }}</label>
+                            {{ form.name }}
+                            {{ form.name.errors }}
+                        </div>
+                        <div class="field">
+                            <label>{{ form.roll_no.label }}</label>
+                            {{ form.roll_no }}
+                            {{ form.roll_no.errors }}
+                        </div>
+                        <div class="field">
+                            <label>{{ form.branch.label }}</label>
+                            {{ form.branch }}
+                            {{ form.branch.errors }}
+                        </div>
+                        <div class="field">
+                            <label>{{ form.course.label }}</label>
+                            {{ form.course }}
+                            {{ form.course.errors }}
+                        </div>
+                        <div id="captured-images"></div>
+                        <button type="submit" class="btn-submit">
+                            <i class="bi bi-check-circle-fill"></i> Register Student
+                        </button>
+                    </div>
+                </div>
+                <!-- CAMERA CAPTURE -->
+                <div class="card">
+                    <div class="card-hd"><i class="bi bi-camera"></i>
+                        <h3>Face Capture</h3>
+                    </div>
+                    <div class="card-bd">
+                        <video id="camera" autoplay playsinline></video>
+                        <canvas id="snapshot"></canvas>
+                        <div class="capture-bar">
+                            <button type="button" class="btn-capture" id="captureBtn" onclick="capturePhoto()">
+                                <i class="bi bi-camera-fill"></i> Capture Photo
+                            </button>
+                            <div class="counter-box">
+                                <span class="count-num" id="count">0</span>
+                                <span>/ 5</span>
+                            </div>
+                        </div>
+                        <div class="angle-guide">
+                            <div class="ang" id="ang-1"><i class="bi bi-person-fill"></i>Front</div>
+                            <div class="ang" id="ang-2"><i class="bi bi-arrow-left"></i>Left</div>
+                            <div class="ang" id="ang-3"><i class="bi bi-arrow-right"></i>Right</div>
+                            <div class="ang" id="ang-4"><i class="bi bi-arrow-up"></i>Up</div>
+                            <div class="ang" id="ang-5"><i class="bi bi-arrow-down"></i>Down</div>
+                        </div>
+                        <div class="preview-row" id="preview-row"></div>
+                        <p class="hint"><i class="bi bi-info-circle"></i> Min 3 images required · Stand in good light
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- GROK AI WIDGET -->
+    <button class="grok-btn" onclick="toggleGrok()" title="Ask AI"><i class="bi bi-robot"></i></button>
+    <div class="grok-window" id="grokWin">
+        <div class="grok-head">
+            <div class="grok-hl">
+                <div class="g-avatar">AI</div>
+                <div>
+                    <h4>Project Assistant</h4>
+                    <p>Ask anything about registration</p>
+                </div>
+            </div>
+            <button class="g-close" onclick="toggleGrok()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="grok-msgs" id="grokMsgs">
+            <div class="gmsg bot">Hi! I can help you with student registration. Ask me anything about the process!</div>
+        </div>
+        <div class="grok-foot">
+            <input class="g-input" id="grokInput" type="text" placeholder="Ask a question..."
+                onkeydown="if(event.key==='Enter')sendGrok()">
+            <button class="g-send" onclick="sendGrok()"><i class="bi bi-send-fill"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // ─── CAMERA ───
+        const video = document.getElementById('camera');
+        const canvas = document.getElementById('snapshot');
+        const container = document.getElementById('captured-images');
+        const countSpan = document.getElementById('count');
+        const previewRow = document.getElementById('preview-row');
+        let capturedCount = 0;
+        const MAX = 5, MIN = 3;
+        const angleLabels = ['Front', 'Left', 'Right', 'Up', 'Down'];
+
+        navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+            .then(stream => { video.srcObject = stream; })
+            .catch(() => Swal.fire({ icon: 'error', title: 'Camera Error', text: 'Please allow camera access', background: '#0d1117', color: '#fff' }));
+
+        function capturePhoto() {
+            if (capturedCount >= MAX) {
+                Swal.fire({ icon: 'info', title: 'Max reached', text: 'Maximum 5 images allowed', background: '#0d1117', color: '#fff', timer: 1500, showConfirmButton: false });
+                return;
+            }
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const dataURL = canvas.toDataURL('image/jpeg', 0.85);
+
+            // Hidden input for form submission
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'image_data[]';
+            input.value = dataURL;
+            container.appendChild(input);
+
+            capturedCount++;
+            countSpan.innerText = capturedCount;
+
+            // Mark angle guide
+            const ang = document.getElementById('ang-' + capturedCount);
+            if (ang) ang.classList.add('done');
+
+            // Show thumbnail preview
+            const img = document.createElement('img');
+            img.src = dataURL;
+            img.className = 'prev-img';
+            previewRow.appendChild(img);
+
+            if (capturedCount >= MAX) document.getElementById('captureBtn').disabled = true;
+
+            Swal.fire({
+                icon: 'success',
+                title: angleLabels[capturedCount - 1] + ' captured!',
+                timer: 700, showConfirmButton: false,
+                background: '#0d1117', color: '#fff'
+            });
+        }
+
+        function validateImages() {
+            if (capturedCount < MIN) {
+                Swal.fire({ icon: 'warning', title: 'Not enough images', text: 'Please capture at least 3 face photos from different angles.', background: '#0d1117', color: '#fff' });
+                return false;
+            }
+            return true;
+        }
+
+        // ─── GROK AI ───
+        const GROK_CTX = `You are an AI assistant for a Smart Attendance System built with Django and face_recognition library.
+Help users with student registration: they need to fill name, roll number, branch, course, and capture 3-5 face photos from different angles (front, left, right, up, down).
+The system encodes each face into 128 vectors using dlib. Min 3 images required, max 5. Answer in 1-3 sentences, be helpful and concise.`;
+
+        let grokOpen = false;
+        function toggleGrok() {
+            grokOpen = !grokOpen;
+            document.getElementById('grokWin').classList.toggle('open', grokOpen);
+            if (grokOpen) document.getElementById('grokInput').focus();
+        }
+
+        async function sendGrok() {
+            const inp = document.getElementById('grokInput');
+            const q = inp.value.trim();
+            if (!q) return;
+            inp.value = '';
+            addGrokMsg('user', q);
+            const typing = addTyping();
+            try {
+                const res = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 200, system: GROK_CTX, messages: [{ role: 'user', content: q }] })
+                });
+                const data = await res.json();
+                typing.remove();
+                addGrokMsg('bot', data.content?.[0]?.text || 'Unable to respond right now.');
+            } catch (e) {
+                typing.remove();
+                addGrokMsg('bot', 'AI unavailable — please check your API configuration.');
+            }
+        }
+
+        function addGrokMsg(role, text) {
+            const msgs = document.getElementById('grokMsgs');
+            const div = document.createElement('div');
+            div.className = 'gmsg ' + role;
+            div.textContent = text;
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+            return div;
+        }
+
+        function addTyping() {
+            const msgs = document.getElementById('grokMsgs');
+            const div = document.createElement('div');
+            div.className = 'gtyping';
+            div.innerHTML = '<span></span><span></span><span></span>';
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+            return div;
+        }
+    </script>
+
+    {% if messages %}
+    <script id="django-messages" type="application/json">
+[{% for message in messages %}{"tag":"{{ message.tags }}","text":"{{ message|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]
+</script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const msgs = JSON.parse(document.getElementById("django-messages").textContent);
+            msgs.forEach(msg => {
+                let icon = msg.tag.includes("success") ? "success" : msg.tag.includes("error") ? "error" : "warning";
+                Swal.fire({ icon, title: msg.text, background: '#0d1117', color: '#fff' });
+            });
+        });
+    </script>
+    {% endif %}
+</body>
+
+</html>

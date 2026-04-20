@@ -1,0 +1,9 @@
+django
+face_recognition
+opencv-python==4.8.1.78
+numpy==1.26.4
+pillow
+scikit-learn
+git+https://github.com/ageitgey/face_recognition_models.git
+setuptools==68.0.0
+

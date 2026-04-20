@@ -1,0 +1,347 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | Smart Attendance AI</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <nav>
+        <a href="{% url 'index' %}" class="nav-brand">
+            <div class="pulse-dot"></div>Smart Attendance AI
+        </a>
+        <!-- <ul class="nav-links">
+            <li><a href="{% url 'index' %}">Home</a></li>
+            <li><a href="{% url 'register_student' %}">Register</a></li>
+            <li><a href="{% url 'mark_attendance' %}">Attendance</a></li>
+            <li><a href="{% url 'present_list' %}">Records</a></li>
+            <li><a href="{% url 'about' %}" class="active">Ask AI 🤖</a></li>
+        </ul> -->
+        <a href="{% url 'index' %}" class="nav-back">
+            <i class="bi bi-arrow-left"></i> Back to Home</a>
+    </nav>
+
+    <div class="page">
+
+        <!-- HERO -->
+        <div class="hero-section">
+            <div class="page-badge"><span class="pulse-dot"></span> About This Project</div>
+            <h1 class="hero-title">Built with <span class="highlight">AI & Computer Vision</span></h1>
+            <p class="hero-desc">Smart Attendance System is a final-year B.Tech project that replaces manual attendance
+                with real-time face recognition — built by students, for students.</p>
+        </div>
+
+        <!-- ═══ GROQ AI CHAT SECTION ═══ -->
+        <div class="ai-section">
+            <div class="ai-header">
+                <div class="ai-header-left">
+                    <div class="ai-icon"><i class="bi bi-robot"></i></div>
+                    <div class="ai-header-text">
+                        <h3>Ask about this project</h3>
+                        <p>Powered by Groq Cloud — fast & free AI answers</p>
+                    </div>
+                </div>
+                <div class="groq-badge">Groq Cloud AI</div>
+            </div>
+
+            <!-- Chat messages -->
+            <div class="ai-messages" id="aiMessages">
+                <div class="chat-msg">
+                    <div class="msg-avatar bot-av"><i class="bi bi-robot"></i></div>
+                    <div class="msg-bubble bot-bubble">
+                        Hi! I'm the AI assistant for <strong>Smart Attendance System</strong>. Ask me anything about how
+                        it works, the tech stack, team members, or face recognition! 🤖
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input -->
+            <div class="ai-input-area">
+                <div class="ai-input-row">
+                    <input class="ai-inp" id="aiInput" type="text"
+                        placeholder="e.g. How does face recognition work? Who built this?"
+                        onkeydown="if(event.key==='Enter')askGroq()">
+                    <button class="ai-send" id="aiSendBtn" onclick="askGroq()">
+                        <i class="bi bi-send-fill"></i> Ask AI
+                    </button>
+                </div>
+                <div class="quick-chips">
+                    <span class="chip" onclick="setQ('How does face recognition work in this project?')">How does it
+                        work?</span>
+                    <span class="chip" onclick="setQ('What tech stack is used in this project?')">Tech stack?</span>
+                    <span class="chip" onclick="setQ('What is dlib and how is it used here?')">What is dlib?</span>
+                    <span class="chip" onclick="setQ('Who are the team members and their roles?')">Team members?</span>
+                    <span class="chip" onclick="setQ('What are the future improvements for this project?')">Future
+                        scope?</span>
+                    <span class="chip" onclick="setQ('How is face encoding stored and matched?')">Face encoding?</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- INFO CARDS -->
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-icon"><i class="bi bi-mortarboard"></i></div>
+                <h4>Academic Project</h4>
+                <p>Final year B.Tech Computer Science project — Department of Computer Engineering.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon"><i class="bi bi-cpu"></i></div>
+                <h4>Deep Learning Core</h4>
+                <p>Uses dlib's 128-point facial landmark model trained on millions of faces for accuracy.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon"><i class="bi bi-shield-check"></i></div>
+                <h4>Strict Matching</h4>
+                <p>0.45 Euclidean distance threshold — only genuine face matches trigger attendance.</p>
+            </div>
+        </div>
+
+        <!-- MENTOR -->
+        <div class="sec-label">Guidance</div>
+        <h2 class="sec-title">Project Mentor</h2>
+        <div class="mentor-card">
+            <div class="mentor-avatar">YB</div>
+            <div>
+                <div class="mentor-name">Yusra Beg</div>
+                <div class="mentor-role">Department of Computer Science & Engineering</div>
+                <p class="mentor-desc">Under the guidance of our faculty mentor, this project was developed to solve
+                    real-world attendance challenges using AI and computer vision. The mentor provided direction on
+                    model selection, system architecture, and academic presentation standards.</p>
+            </div>
+        </div>
+
+        <!-- TEAM -->
+        <div class="sec-label">The Team</div>
+        <h2 class="sec-title">Developers</h2>
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="t-av">AR</div>
+                <div class="t-name">Ariz</div>
+                <div class="t-role">Full Stack Developer</div>
+                <div class="skill-tags"><span class="skill-tag">Django</span><span class="skill-tag">Python</span><span
+                        class="skill-tag">AI/ML</span></div>
+            </div>
+            <div class="team-card">
+                <div class="t-av">NE</div>
+                <div class="t-name">Nehal</div>
+                <div class="t-role">Frontend Developer</div>
+                <div class="skill-tags"><span class="skill-tag">HTML/CSS</span><span class="skill-tag">JS</span><span
+                        class="skill-tag">UI/UX</span></div>
+            </div>
+            <div class="team-card">
+                <div class="t-av">NA</div>
+                <div class="t-name">Nazish</div>
+                <div class="t-role">Backend Developer</div>
+                <div class="skill-tags"><span class="skill-tag">Python</span><span
+                        class="skill-tag">Database</span><span class="skill-tag">OpenCV</span></div>
+            </div>
+            <div class="team-card">
+                <div class="t-av">SH</div>
+                <div class="t-name">Shoaib</div>
+                <div class="t-role">ML & Testing</div>
+                <div class="skill-tags"><span class="skill-tag">face_recognition</span><span
+                        class="skill-tag">dlib</span><span class="skill-tag">Testing</span></div>
+            </div>
+        </div>
+
+        <!-- TECH STACK -->
+        <div class="sec-label">Technologies</div>
+        <h2 class="sec-title">Tech Stack</h2>
+        <div class="tech-grid">
+            <div class="tech-item">
+                <div class="t-ico">🐍</div>
+                <div class="t-nm">Python</div>
+                <div class="t-tp">Language</div>
+            </div>
+            <div class="tech-item">
+                <div class="t-ico">🟢</div>
+                <div class="t-nm">Django</div>
+                <div class="t-tp">Framework</div>
+            </div>
+            <div class="tech-item">
+                <div class="t-ico">👁</div>
+                <div class="t-nm">OpenCV</div>
+                <div class="t-tp">Vision</div>
+            </div>
+            <div class="tech-item">
+                <div class="t-ico">🧠</div>
+                <div class="t-nm">dlib</div>
+                <div class="t-tp">AI Model</div>
+            </div>
+            <div class="tech-item">
+                <div class="t-ico">📦</div>
+                <div class="t-nm">NumPy</div>
+                <div class="t-tp">Computing</div>
+            </div>
+            <div class="tech-item">
+                <div class="t-ico">🗄</div>
+                <div class="t-nm">SQLite</div>
+                <div class="t-tp">Database</div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <div class="footer-brand">Smart Attendance AI</div>
+        <p>© 2025 | ARIZ · NEHAL · NAZISH · SHOAIB</p>
+    </footer>
+
+    <script>
+        const GROQ_API_KEY = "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";
+
+        const GROQ_MODEL = "llama-3.3-70b-versatile";
+
+        const SYSTEM_PROMPT = `You are the AI assistant for Smart Attendance System — a final year B.Tech Computer Science project.
+
+Project: Smart Attendance System using Face Recognition
+Department: Department of B.tech in Computer Science & Engineering
+University: Integral University, Lucknow
+
+Team Members:
+- Ariz — Full Stack Developer (Django, Python, AI/ML integration)
+- Nehal — Frontend Developer (HTML, CSS, JavaScript, UI/UX Design)
+- Nazish — Backend Developer (Python, Database, OpenCV)
+- Shoaib — ML & Testing (face_recognition, dlib, Quality Testing)
+
+Mentor/Guide Yusra Beg : - Faculty of Computer Science & Engineering, Department of Computer Science & Engineering Under the guidance of our faculty mentor, this project was developed to solve real-world attendance challenges using AI and computer vision. The mentor provided direction on model selection, system architecture, and academic presentation standards.
+
+Tech Stack: Python, Django, OpenCV, face_recognition library (built on dlib), NumPy, SQLite, Bootstrap Icons, SweetAlert2
+
+How the system works:
+1. Student Registration: Fill name, roll number, branch, course and capture 5 face photos from different angles
+2. Face Encoding: face_recognition library uses dlib to convert each face into a 128-dimensional vector
+3. Storage: Encodings stored in FaceEncoding model in SQLite database
+4. Attendance Detection: Webcam streams live video, frame captured every 4 seconds
+5. Matching: Live face compared against all stored encodings using Euclidean distance
+6. Threshold: 0.45 — if distance is below 0.45, face is matched
+7. Result: Attendance marked once per student per day with timestamp
+
+Answer clearly in 2-4 sentences. Be helpful and friendly.`;
+
+        let chatHistory = [];
+
+        async function askGroq() {
+            const input = document.getElementById('aiInput');
+            const question = input.value.trim();
+            if (!question) return;
+
+            input.value = '';
+            const btn = document.getElementById('aiSendBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Thinking...';
+
+            addUserMsg(question);
+            chatHistory.push({ role: "user", content: question });
+
+            const typing = addTyping();
+
+            try {
+                const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + GROQ_API_KEY
+                    },
+                    body: JSON.stringify({
+                        model: GROQ_MODEL,
+                        messages: [
+                            { role: "system", content: SYSTEM_PROMPT },
+                            ...chatHistory
+                        ],
+                        max_tokens: 300,
+                        temperature: 0.7
+                    })
+                });
+
+                const data = await response.json();
+                typing.remove();
+
+                if (data.choices && data.choices[0]) {
+                    const reply = data.choices[0].message.content;
+                    chatHistory.push({ role: "assistant", content: reply });
+                    if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+                    addBotMsg(reply);
+                } else if (data.error) {
+                    addBotMsg("Error: " + (data.error.message || "Something went wrong."));
+                }
+
+            } catch (err) {
+                typing.remove();
+                addBotMsg("Could not connect to Groq API. Check your internet connection.");
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-send-fill"></i> Ask AI';
+        }
+
+        function setQ(q) {
+            document.getElementById('aiInput').value = q;
+            askGroq();
+        }
+
+        function addUserMsg(text) {
+            const msgs = document.getElementById('aiMessages');
+            msgs.innerHTML += `
+        <div class="chat-msg user-msg">
+            <div class="msg-avatar user-av"><i class="bi bi-person-fill"></i></div>
+            <div class="msg-bubble user-bubble">${escapeHtml(text)}</div>
+        </div>`;
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        function addBotMsg(text) {
+            const msgs = document.getElementById('aiMessages');
+            msgs.innerHTML += `
+        <div class="chat-msg">
+            <div class="msg-avatar bot-av"><i class="bi bi-robot"></i></div>
+            <div class="msg-bubble bot-bubble">${escapeHtml(text)}</div>
+        </div>`;
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        function addTyping() {
+            const msgs = document.getElementById('aiMessages');
+            const div = document.createElement('div');
+            div.className = 'chat-msg';
+            div.innerHTML = `
+        <div class="msg-avatar bot-av"><i class="bi bi-robot"></i></div>
+        <div class="typing-bubble"><span></span><span></span><span></span></div>`;
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+            return div;
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\n/g, "<br>");
+        }
+
+        // // AUTO INTRO ON PAGE LOAD
+        // window.addEventListener('load', function () {
+        //     setTimeout(function () {
+        //         document.getElementById('aiInput').value = "Give me a brief introduction of this Smart Attendance System project.";
+        //         askGroq();
+        //     }, 1000);
+        // });
+
+
+    </script>
+</body>
+
+</html>

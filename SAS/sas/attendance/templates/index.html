@@ -1,0 +1,176 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance AI | Face Recognition System</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <nav>
+        <a href="{% url 'index' %}" class="nav-brand">
+            <div class="pulse-dot"></div>Smart Attendance AI    
+        </a>
+        <ul class="nav-links">
+            <li><a href="{% url 'index' %}" class="active">Home</a></li>
+            <li><a href="{% url 'register_student' %}">Register</a></li>
+            <li><a href="{% url 'mark_attendance' %}">Mark Attendance</a></li>
+            <li><a href="{% url 'present_list' %}">Records</a></li>
+            <li><a href="{% url 'about' %}">Ask AI 🤖</a></li>
+            <li><a href="{% url 'accuracy' %}">Accuracy</a></li>
+            <li><a href="{% url 'mark_attendance' %}" class="nav-cta">Start Now</a></li>
+        </ul>
+        <button class="hamburger" onclick="document.getElementById('mob').classList.toggle('open')"><i
+                class="bi bi-list"></i></button>
+    </nav>
+    <div class="mobile-menu" id="mob">
+        <a href="{% url 'index' %}">Home</a>
+        <a href="{% url 'register_student' %}">Register Student</a>
+        <a href="{% url 'mark_attendance' %}">Mark Attendance</a>
+        <a href="{% url 'present_list' %}">View Records</a>
+        <a href="{% url 'about' %}">About</a>
+    </div>
+    <section class="hero">
+        <div class="hero-inner">
+            <div>
+                <div class="hero-badge"><span class="pulse-dot"></span>AI-Powered System</div>
+                <h1>Next-Gen <span class="highlight">Face Recognition</span> Attendance</h1>
+                <p>Eliminate manual registers forever. Our deep learning system identifies students in real-time, marks
+                    attendance instantly, and keeps your records perfectly accurate.</p>
+                <div class="hero-btns">
+                    <a href="{% url 'mark_attendance' %}" class="btn-p"><i class="bi bi-camera-video-fill"></i> Start
+                        Attendance</a>
+                    <a href="{% url 'register_student' %}" class="btn-o"><i class="bi bi-person-plus"></i> Register
+                        Student</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="scanner">
+                    <div class="ring1"></div>
+                    <div class="ring2"></div>
+                    <div class="c c-tl"></div>
+                    <div class="c c-tr"></div>
+                    <div class="c c-bl"></div>
+                    <div class="c c-br"></div>
+                    <div class="face-box">🪪</div>
+                    <div class="scan-line"></div>
+                    <div class="scanning-txt">SCANNING</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="stats-bar">
+        <div class="stats-inner">
+            <div class="stat-item">
+                <div class="stat-val">98.85%</div>
+                <div class="stat-lbl">Accuracy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val">&lt;1s</div>
+                <div class="stat-lbl">Speed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val">5x</div>
+                <div class="stat-lbl">Angles</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val">0</div>
+                <div class="stat-lbl">Manual Errors</div>
+            </div>
+        </div>
+    </div>
+    <section class="section">
+        <div class="sec-label">Features</div>
+        <h2 class="sec-title">Everything you need</h2>
+        <div class="features-grid">
+            <div class="fcard">
+                <div class="ficon"><i class="bi bi-person-bounding-box"></i></div>
+                <h4>Multi-Angle Detection</h4>
+                <p>Captures 5 face angles during registration for maximum accuracy from any position.</p>
+            </div>
+            <div class="fcard">
+                <div class="ficon"><i class="bi bi-shield-lock"></i></div>
+                <h4>Strict Security Threshold</h4>
+                <p>0.45 distance threshold ensures only verified students are marked — no false positives.</p>
+            </div>
+            <div class="fcard">
+                <div class="ficon"><i class="bi bi-lightning-charge"></i></div>
+                <h4>Real-Time Processing</h4>
+                <p>Live webcam feed detects and marks attendance in under a second with zero manual input.</p>
+            </div>
+            <div class="fcard">
+                <div class="ficon"><i class="bi bi-calendar-check"></i></div>
+                <h4>Duplicate Prevention</h4>
+                <p>One attendance per student per day — automatically prevents duplicate entries.</p>
+            </div>
+            <div class="fcard">
+                <div class="ficon"><i class="bi bi-diagram-3"></i></div>
+                <h4>Branch & Course Structure</h4>
+                <p>Organise students by Branch and Course for structured, filtered attendance records.</p>
+            </div>
+            <div class="fcard">
+                <div class="ficon"><i class="bi bi-bar-chart-line"></i></div>
+                <h4>Live Attendance Records</h4>
+                <p>Instant view of today's present students with names, roll numbers and exact time.</p>
+            </div>
+        </div>
+    </section>
+    <section class="section" style="padding-top:0;">
+        <div class="sec-label">Process</div>
+        <h2 class="sec-title">How it works</h2>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-n">01</div>
+                <h5>Register Student</h5>
+                <p>Enter student details and capture 5 face angles for robust encoding.</p>
+            </div>
+            <div class="step">
+                <div class="step-n">02</div>
+                <h5>AI Encodes Face</h5>
+                <p>Deep learning converts face images into unique 128-point encodings.</p>
+            </div>
+            <div class="step">
+                <div class="step-n">03</div>
+                <h5>Live Camera Scan</h5>
+                <p>Webcam scans every 4 seconds and matches all stored encodings.</p>
+            </div>
+            <div class="step">
+                <div class="step-n">04</div>
+                <h5>Attendance Marked</h5>
+                <p>Match confirmed — attendance logged instantly with timestamp.</p>
+            </div>
+        </div>
+    </section>
+    <section class="cta-section">
+        <div class="cta-card">
+            <h2>Ready to go paperless?</h2>
+            <p>Start marking attendance with face recognition in seconds.</p>
+            <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+                <a href="{% url 'mark_attendance' %}" class="btn-p"><i class="bi bi-camera-video-fill"></i> Mark
+                    Attendance</a>
+                <a href="{% url 'present_list' %}" class="btn-o"><i class="bi bi-list-check"></i> View Records</a>
+            </div>
+        </div>
+    </section>
+    <footer>
+        <div class="footer-brand">Smart Attendance AI</div>
+        <p>© 2025 | Developed by ARIZ · NEHAL · NAZISH · SHOAIB</p>
+        <div class="footer-links">
+            <a href="{% url 'register_student' %}">Register</a>
+            <a href="{% url 'mark_attendance' %}">Attendance</a>
+            <a href="{% url 'about' %}">About</a>
+        </div>
+    </footer>
+</body>
+
+</html>

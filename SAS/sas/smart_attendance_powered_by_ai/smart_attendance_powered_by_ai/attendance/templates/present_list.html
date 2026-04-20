@@ -1,0 +1,182 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Records | Smart Attendance AI</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <nav>
+        <a href="{% url 'index' %}" class="nav-brand">
+            <div class="pulse-dot"></div>Smart Attendance AI
+        </a>
+         <div class="nav-actions">
+            <a href="{% url 'mark_attendance' %}" class="nav-back"><i class="bi bi-camera-video"></i> Camera</a>
+            <a href="{% url 'index' %}" class="nav-back"><i class="bi bi-arrow-left"></i> Back</a>
+        </div>
+    </nav>
+    <div class="page">
+
+        <div class="page-header">
+            <div class="page-badge"><i class="bi bi-calendar-check"></i> Today's Records</div>
+            <h1 class="page-title">Attendance — {{ today }}</h1>
+            <p class="page-sub">All registered students with present / absent status for today</p>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon total"><i class="bi bi-people-fill"></i></div>
+                <div>
+                    <div class="stat-val">{{ total_count }}</div>
+                    <div class="stat-lbl">Total Students</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon present"><i class="bi bi-check-circle-fill"></i></div>
+                <div>
+                    <div class="stat-val" style="color:#00cc66;">{{ present_count }}</div>
+                    <div class="stat-lbl">Present Today</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon absent"><i class="bi bi-x-circle-fill"></i></div>
+                <div>
+                    <div class="stat-val" style="color:#ff6666;">{{ absent_count }}</div>
+                    <div class="stat-lbl">Absent Today</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="controls">
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterTable('all', this)">All ({{ total_count }})</button>
+                <button class="filter-tab" onclick="filterTable('present', this)">Present ({{ present_count }})</button>
+                <button class="filter-tab" onclick="filterTable('absent', this)">Absent ({{ absent_count }})</button>
+            </div>
+            <div class="right-controls">
+                <div class="search-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="searchInp" placeholder="Search name or roll..." oninput="searchTable()">
+                </div>
+                <button class="btn-export" onclick="exportCSV()"><i class="bi bi-download"></i> Export CSV</button>
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-card">
+            <div class="t-head">
+                <span>SR.No</span>
+                <span>Student</span>
+                <span>Roll No</span>
+                <span>Time</span>
+                <span>Status</span>
+            </div>
+            <div class="t-body" id="tableBody">
+                {% for item in student_data %}
+                <div class="t-row {% if not item.is_present %}absent-row{% endif %}"
+                    data-status="{% if item.is_present %}present{% else %}absent{% endif %}"
+                    data-name="{{ item.student.name|lower }}" data-roll="{{ item.student.roll_no|lower }}">
+                    <div class="row-n">{{ forloop.counter }}</div>
+                    <div class="stu-info">
+                        <div class="stu-av {% if item.is_present %}present-av{% else %}absent-av{% endif %}">
+                            {{ item.student.name|slice:":2"|upper }}
+                        </div>
+                        <div style="min-width:0;">
+                            <div class="stu-name">{{ item.student.name }}</div>
+                            <div class="stu-meta">{{ item.student.branch }} &middot; {{ item.student.course }}</div>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="roll-pill"><i class="bi bi-tag-fill"></i>{{ item.student.roll_no }}</span>
+                    </div>
+                    <div>
+                        {% if item.is_present %}
+                        <span class="time-cell"><i class="bi bi-clock-fill"></i>{{ item.time }}</span>
+                        {% else %}
+                        <span class="time-empty">Not marked</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        {% if item.is_present %}
+                        <span class="status-present">Present</span>
+                        {% else %}
+                        <span class="status-absent">Absent</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty">
+                    <div class="empty-icon"><i class="bi bi-people"></i></div>
+                    <h4>No students registered yet</h4>
+                    <p>Register students first to see attendance records</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bottom-bar">
+            <a href="{% url 'mark_attendance' %}" class="btn-primary"><i class="bi bi-camera-video-fill"></i> Mark
+                Attendance</a>
+            <a href="{% url 'register_student' %}" class="btn-outline"><i class="bi bi-person-plus"></i> Register
+                Student</a>
+        </div>
+    </div>
+
+    <script>
+        // Filter by present/absent/all
+        function filterTable(status, btn) {
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.t-row[data-status]').forEach(row => {
+                if (status === 'all' || row.dataset.status === status) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Search by name or roll
+        function searchTable() {
+            const q = document.getElementById('searchInp').value.toLowerCase();
+            document.querySelectorAll('.t-row[data-name]').forEach(row => {
+                const match = row.dataset.name.includes(q) || row.dataset.roll.includes(q);
+                row.style.display = match ? '' : 'none';
+            });
+        }
+
+        // Export CSV
+        function exportCSV() {
+            const rows = [['#', 'Name', 'Roll No', 'Branch', 'Course', 'Time', 'Status']];
+            document.querySelectorAll('.t-row[data-name]').forEach((row, i) => {
+                if (row.style.display === 'none') return;
+                const name = row.querySelector('.stu-name')?.textContent.trim() || '';
+                const meta = row.querySelector('.stu-meta')?.textContent.trim() || '';
+                const roll = row.querySelector('.roll-pill')?.textContent.trim() || '';
+                const time = row.querySelector('.time-cell')?.textContent.trim() || 'Not marked';
+                const status = row.dataset.status === 'present' ? 'Present' : 'Absent';
+                const [branch, course] = meta.split('·').map(s => s.trim());
+                rows.push([i + 1, name, roll, branch || '', course || '', time, status]);
+            });
+            const csv = rows.map(r => r.join(',')).join('\n');
+            const a = document.createElement('a');
+            a.href = 'data:text/csv,' + encodeURIComponent(csv);
+            a.download = 'attendance_{{ today }}.csv';
+            a.click();
+        }
+    </script>
+</body>
+
+</html>

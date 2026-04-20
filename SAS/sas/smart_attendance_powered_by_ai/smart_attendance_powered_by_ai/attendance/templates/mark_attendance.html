@@ -1,0 +1,223 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance | Smart Attendance AI</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <input type="hidden" id="csrf-token" value="{{ csrf_token }}">
+
+    <nav>
+        <a href="{% url 'index' %}" class="nav-brand">
+            <div class="pulse-dot"></div>Smart Attendance AI
+        </a>
+        <a href="{% url 'index' %}" class="nav-back"><i class="bi bi-arrow-left"></i> Back to Home</a>
+    </nav>
+
+    <div class="page">
+        <div class="page-header">
+            <div class="page-badge"><span class="pulse-dot"></span> Liveness Detection Active</div>
+            <h1 class="page-title">Mark Attendance</h1>
+            <p class="page-sub">Blink to verify you're real — attendance marks automatically</p>
+        </div>
+
+        <div class="main-grid">
+            <div class="camera-card">
+                <div class="camera-header">
+                    <h3><i class="bi bi-camera-video" style="color:#00ffe7"></i> Live Camera Feed</h3>
+                    <div class="live-badge">LIVE</div>
+                </div>
+                <div class="camera-body">
+                    <div id="loader-container">
+                        <div class="spinner"></div>
+                        <div id="loading-text">Starting camera, please wait...</div>
+                    </div>
+                    <video id="video-frame" autoplay playsinline muted></video>
+                    <div id="blink-prompt">👁 Please Blink to Verify</div>
+                </div>
+                <div class="camera-footer">
+                    <i class="bi bi-info-circle"></i>
+                    Blink once when prompted · Stand in good lighting · Face the camera directly
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="info-card">
+                    <h4><i class="bi bi-activity"></i> System Status</h4>
+                    <div class="status-grid">
+                        <div class="status-row"><span class="status-label">Camera</span><span class="status-val"
+                                id="cam-status">Initializing...</span></div>
+                        <div class="status-row"><span class="status-label">Liveness</span><span class="status-val"
+                                id="det-status" style="color:rgba(255,255,255,.3)">Waiting</span></div>
+                        <div class="status-row"><span class="status-label">Last scan</span><span class="status-val"
+                                id="last-scan" style="color:rgba(255,255,255,.3)">—</span></div>
+                        <div class="status-row"><span class="status-label">Marked today</span><span class="status-val"
+                                id="count-today">0</span></div>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h4><i class="bi bi-clock-history"></i> Activity Log</h4>
+                    <div class="log-area" id="log-area">
+                        <div class="log-empty">No activity yet</div>
+                    </div>
+                </div>
+                <div class="action-btns">
+                    <a href="{% url 'present_list' %}" class="btn-view"><i class="bi bi-list-check"></i> View
+                        Records</a>
+                    <a href="{% url 'register_student' %}" class="btn-reg"><i class="bi bi-person-plus"></i>
+                        Register</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video-frame');
+        const loader = document.getElementById('loader-container');
+        const blinkPrompt = document.getElementById('blink-prompt');
+        const csrfToken = document.getElementById('csrf-token').value;
+        const logArea = document.getElementById('log-area');
+        let countToday = 0;
+        let logEmpty = true;
+
+        let blinkDetected = false;
+        let eyesWereClosed = false;
+        let lastSubmitTime = 0;
+        const SUBMIT_COOLDOWN = 8000;
+
+        const LEFT_EYE = [159, 145, 133, 33];
+        const RIGHT_EYE = [386, 374, 362, 263];
+
+        function getEAR(landmarks, eye) {
+            const [p1, p2, p3, p4] = eye.map(i => landmarks[i]);
+            const vertical = Math.abs(p1.y - p2.y);
+            const horizontal = Math.abs(p3.x - p4.x);
+            return horizontal > 0 ? vertical / horizontal : 0;
+        }
+
+        const faceMesh = new FaceMesh({
+            locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+        });
+
+        faceMesh.setOptions({
+            maxNumFaces: 1,
+            refineLandmarks: true,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+        });
+
+        faceMesh.onResults(results => {
+            if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) return;
+
+            const landmarks = results.multiFaceLandmarks[0];
+            const leftEAR = getEAR(landmarks, LEFT_EYE);
+            const rightEAR = getEAR(landmarks, RIGHT_EYE);
+            const avgEAR = (leftEAR + rightEAR) / 2;
+            const EAR_THRESHOLD = 0.15;
+
+            if (avgEAR < EAR_THRESHOLD) {
+                eyesWereClosed = true;
+                document.getElementById('det-status').textContent = 'Blinking...';
+            } else if (eyesWereClosed) {
+                eyesWereClosed = false;
+                blinkDetected = true;
+                document.getElementById('det-status').textContent = 'Blink Detected ✓';
+                document.getElementById('det-status').style.color = '#00ffe7';
+                blinkPrompt.style.display = 'none';
+            }
+
+            const now = Date.now();
+            if (blinkDetected && (now - lastSubmitTime) > SUBMIT_COOLDOWN) {
+                blinkDetected = false;
+                lastSubmitTime = now;
+                captureAndDetect();
+            }
+        });
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                video.srcObject = stream;
+                video.style.display = 'block';
+                loader.style.display = 'none';
+                document.getElementById('cam-status').textContent = 'Online';
+                document.getElementById('cam-status').style.color = '#00ffe7';
+                document.getElementById('det-status').textContent = 'Waiting for blink';
+                blinkPrompt.style.display = 'block';
+
+                const mpCamera = new Camera(video, {
+                    onFrame: async () => {
+                        await faceMesh.send({ image: video });
+                    },
+                    width: 640,
+                    height: 480
+                });
+                mpCamera.start();
+            })
+            .catch(() => {
+                loader.innerHTML = "<div style='color:rgba(255,100,100,.8);font-size:.9rem;'>Camera unavailable. Please allow camera access.</div>";
+                document.getElementById('cam-status').textContent = 'Offline';
+                document.getElementById('cam-status').style.color = 'rgba(255,100,100,.8)';
+            });
+
+        function addLog(type, icon, msg) {
+            if (logEmpty) { logArea.innerHTML = ''; logEmpty = false; }
+            const el = document.createElement('div');
+            el.className = `log-item ${type}`;
+            const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            el.innerHTML = `<i class="bi ${icon}"></i><span style="flex:1">${msg}</span><span style="opacity:.5;font-size:.75rem">${time}</span>`;
+            logArea.prepend(el);
+            if (logArea.children.length > 20) logArea.removeChild(logArea.lastChild);
+        }
+
+        function captureAndDetect() {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.filter = 'brightness(1.4) contrast(1.2)';
+            ctx.drawImage(video, 0, 0);
+            ctx.filter = 'none';
+
+            const imageData = canvas.toDataURL('image/jpeg');
+            document.getElementById('last-scan').textContent = new Date().toLocaleTimeString();
+
+            fetch("{% url 'detect_face' %}", {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ image: imageData })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'new') {
+                        countToday++;
+                        document.getElementById('count-today').textContent = countToday;
+                        addLog('success', 'bi-check-circle-fill', `${data.name} (${data.roll_no})`);
+                        Swal.fire({ icon: 'success', title: 'Attendance Marked!', html: `<b>${data.name}</b><br><small style="color:#888">${data.roll_no}</small>`, timer: 2500, showConfirmButton: false, background: '#0d1117', color: '#fff' });
+                    } else if (data.status === 'exists') {
+                        addLog('info', 'bi-info-circle-fill', `Already marked: ${data.name}`);
+                    } else if (data.status === 'unknown') {
+                        addLog('warn', 'bi-person-x-fill', 'Unknown face detected');
+                    }
+                    document.getElementById('det-status').textContent = 'Waiting for blink';
+                    blinkPrompt.style.display = 'block';
+                })
+                .catch(err => console.error(err));
+        }
+    </script>
+</body>
+
+</html>
